@@ -1,35 +1,10 @@
 import React, { useState } from 'react'
 import ReactDOM from 'react-dom/client'
+import { QUESTIONS, FOLLOW_UPS } from './questions.js'
 
 const NAVY = "#1B3A6B";
 const GOLD = "#C9A84C";
 const DARK = "#0d1b2a";
-
-const QUESTIONS = [
-  { id: 1, category: "Energy", question: "How do you feel on Sunday evening thinking about the week ahead?", options: [{ value: 4, label: "Ready. I'm genuinely looking forward to it." }, { value: 3, label: "Neutral. It's fine. Another week." }, { value: 2, label: "A low-level dread I've learned to ignore." }, { value: 1, label: "Honestly? It ruins my whole Sunday." }] },
-  { id: 2, category: "Purpose", question: "When you close your classroom door and the day starts — how connected do you feel to WHY you became an educator?", options: [{ value: 4, label: "Very connected. That purpose still drives me daily." }, { value: 3, label: "Sometimes. On the good days." }, { value: 2, label: "I'm going through the motions more than I'd like to admit." }, { value: 1, label: "I've lost it. I don't know why I'm still here." }] },
-  { id: 3, category: "Boundaries", question: "How often does work follow you home — mentally or physically?", options: [{ value: 4, label: "Rarely. I protect my personal time intentionally." }, { value: 3, label: "Sometimes, but I manage it." }, { value: 2, label: "Most nights. I can't fully switch off." }, { value: 1, label: "Always. There is no 'off.'" }] },
-  { id: 4, category: "Recognition", question: "Do you feel genuinely valued — by leadership, students, or the system?", options: [{ value: 4, label: "Yes. My contributions are seen and acknowledged." }, { value: 3, label: "By some people. Not consistently." }, { value: 2, label: "Rarely. I feel invisible most of the time." }, { value: 1, label: "Not at all. I feel like a number." }] },
-  { id: 5, category: "Growth", question: "When did you last learn something new — in your profession or personally — and apply it in your classroom?", options: [{ value: 4, label: "Recently. I'm always evolving my practice." }, { value: 3, label: "A while ago, but I want to get back to it." }, { value: 2, label: "I can't remember. Survival mode leaves no room for growth." }, { value: 1, label: "Growth feels like a luxury I can't afford right now." }] },
-  { id: 6, category: "Relationships", question: "How are your relationships with your students right now?", options: [{ value: 4, label: "Strong. That connection is why I show up." }, { value: 3, label: "Good with most. Struggling with a few." }, { value: 2, label: "I've pulled back. I don't have the bandwidth." }, { value: 1, label: "I feel disconnected from them entirely." }] },
-  { id: 7, category: "Control", question: "How much ownership do you feel over your own classroom and practice?", options: [{ value: 4, label: "A lot. I run my room my way." }, { value: 3, label: "Some. There are constraints but I work within them." }, { value: 2, label: "Not much. I feel micromanaged or boxed in." }, { value: 1, label: "None. I'm just executing someone else's vision." }] },
-  { id: 8, category: "Physical", question: "How is the job affecting you physically?", options: [{ value: 4, label: "I'm taking care of myself. Energy levels are decent." }, { value: 3, label: "Some fatigue but nothing alarming." }, { value: 2, label: "Regularly exhausted. Getting sick more than I should." }, { value: 1, label: "My body is telling me something has to change." }] },
-  { id: 9, category: "Future", question: "When you picture yourself five years from now, what do you see?", options: [{ value: 4, label: "Still in education, growing, building something meaningful." }, { value: 3, label: "Maybe still here. I haven't thought about it much." }, { value: 2, label: "Honestly, I see myself leaving if things don't change." }, { value: 1, label: "I'm already mentally out the door." }] },
-  { id: 10, category: "Honest Check", question: "If a close friend asked you right now — 'Are you okay?' — what would you say honestly?", options: [{ value: 4, label: "Yes. I really am." }, { value: 3, label: "Mostly. Some things I'm working through." }, { value: 2, label: "Not really. But I keep moving." }, { value: 1, label: "No. And I need something to change." }] },
-];
-
-const FOLLOW_UPS = {
-  1: { question: "What specifically weighs on you?", options: ["A particular class or student situation", "Admin tasks or paperwork I didn't finish", "A coworker or leadership issue", "Just the weight of all of it combined"] },
-  2: { question: "When did you last feel that original spark?", options: ["Within the last month", "Sometime this school year", "It's been over a year", "I honestly can't remember"] },
-  3: { question: "What follows you home most often?", options: ["Grading and planning I couldn't finish", "Worry about specific students", "Replaying difficult interactions", "A general anxiety I can't name"] },
-  4: { question: "Where do you feel the lack of recognition most?", options: ["From admin or leadership", "From parents", "From the system itself", "Even from students lately"] },
-  5: { question: "What's blocking your growth right now?", options: ["No time - I'm in survival mode", "No energy - I'm running on empty", "No support - PD feels pointless", "No motivation - I've stopped caring"] },
-  6: { question: "What's driving the disconnect?", options: ["Behavior issues I can't get ahead of", "Too many students, not enough time", "I'm emotionally protecting myself", "I've lost patience I used to have"] },
-  7: { question: "What's taking your control away?", options: ["Scripted curriculum I have to follow", "Constant observations or evaluations", "Decisions made without teacher input", "All of the above"] },
-  8: { question: "How is it showing up physically?", options: ["Sleep problems - can't fall or stay asleep", "Getting sick more often than normal", "Stress eating or not eating enough", "Headaches, tension, or body pain"] },
-  9: { question: "What would need to change for you to stay?", options: ["Better admin or leadership support", "Less workload or more planning time", "Higher pay that reflects my work", "Honestly, I'm not sure anything would"] },
-  10: { question: "What's the hardest part to say out loud?", options: ["I'm angry more than I should be", "I cry about work more than I admit", "I've thought about quitting without a plan", "I don't recognize who I've become"] },
-};
 
 const getScoreCategory = (score) => {
   if (score >= 35) return { label: "Thriving", emoji: "🔥", color: "#2a9d5c" };
@@ -74,61 +49,6 @@ function App() {
   const handleNext = () => setCurrent(c => c + 1);
   const handleBack = () => setCurrent(c => c - 1);
 
-  const buildPrompt = () => {
-    const answerDetails = QUESTIONS.map(q => {
-      const selectedValue = answers[q.id];
-      const selectedOption = q.options.find(o => o.value === selectedValue);
-      let detail = `${q.category} (${selectedValue}/4): "${selectedOption?.label}"`;
-      if (followUps[q.id]) {
-        detail += `\n   Follow-up revealed: "${followUps[q.id]}"`;
-      }
-      return detail;
-    }).join("\n");
-
-    const lowest = QUESTIONS.reduce((min, q) => answers[q.id] < answers[min.id] ? q : min, QUESTIONS[0]);
-    const highest = QUESTIONS.reduce((max, q) => answers[q.id] > answers[max.id] ? q : max, QUESTIONS[0]);
-    const followUpCount = Object.keys(followUps).length;
-    const criticalAreas = QUESTIONS.filter(q => answers[q.id] === 1).map(q => q.category);
-
-    return `You are an expert educator coach who has worked with hundreds of burned-out teachers. A teacher just completed a burnout audit. Your job is to make them feel SEEN — not give generic advice.
-
-THEIR RESPONSES:
-${answerDetails}
-
-TOTAL SCORE: ${score}/40
-LOWEST AREA: ${lowest.category} (${answers[lowest.id]}/4)
-HIGHEST AREA: ${highest.category} (${answers[highest.id]}/4)
-CRITICAL AREAS (scored 1/4): ${criticalAreas.length > 0 ? criticalAreas.join(", ") : "None"}
-FOLLOW-UP DETAILS REVEALED: ${followUpCount} areas with deeper context
-
-CRITICAL RULES:
-- Use PLAIN TEXT only. No markdown, no asterisks, no hashtags.
-- Write in second person ("you") — speak directly to them.
-- Be warm but honest. Don't sugarcoat. Don't be clinical.
-- You MUST quote or directly reference their specific follow-up answers by name. If they said "Admin tasks or paperwork I didn't finish" follows them home, say exactly that.
-- The follow-up answers are the most valuable data — they reveal the real story behind the score. Use every single one.
-- If they scored 1 in any area, acknowledge it directly. Don't soften it.
-- The "One Thing" MUST be specific to their lowest area AND their follow-up answer. No generic advice like "set boundaries" or "practice self-care."
-- Total response under 500 words.
-
-WRITE EXACTLY THIS STRUCTURE:
-
-HEADLINE:
-[One punchy, specific sentence that captures their exact situation — not a category name, a real observation]
-
-THE PATTERN I SEE:
-[2-3 sentences. Name what their combination of answers reveals that they didn't say out loud. Reference the gap between ${highest.category} and ${lowest.category}. Weave in their follow-up specifics — quote them back.]
-
-WHAT'S ACTUALLY HAPPENING:
-[2-3 sentences. Connect their ${lowest.category} score to real downstream consequences in their life. If they gave follow-up answers, reference those exact things by name. Make them feel like you've been in the room with them.]
-
-THE ONE THING:
-[One specific action for THIS WEEK that addresses their exact situation. Must reference their lowest area (${lowest.category}) and their follow-up answer if they gave one. Example: if they said admin tasks follow them home, tell them exactly what to do about admin tasks — not "set a boundary" but the specific action. Be concrete enough they could do it tomorrow.]
-
-THE REAL TALK:
-[1-2 sentences. The thing a trusted colleague would say that's slightly uncomfortable but true. End with one sentence that acknowledges their strength — not in a generic way, but specific to what their answers reveal about who they are.]`;
-  };
-
   const handleSubmit = async () => {
     setLoading(true);
     setError("");
@@ -137,7 +57,7 @@ THE REAL TALK:
       const res = await fetch("/api/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ prompt: buildPrompt() })
+        body: JSON.stringify({ answers, followUps })
       });
       const json = await res.json();
       if (json.error) { setError("Error generating results: " + json.error); return; }

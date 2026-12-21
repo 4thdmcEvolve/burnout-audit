@@ -4,6 +4,8 @@
 // SETUP IN VERCEL (Settings → Environment Variables):
 //   ANTHROPIC_API_KEY = your rotated Anthropic API key
 
+import { readAudit, buildPrompt } from "./_prompt.js";
+
 const rateLimitStore = new Map();
 const MAX_REQUESTS = 15;
 const WINDOW_MS = 60 * 60 * 1000; // 1 hour
@@ -40,6 +42,11 @@ export default async function handler(req, res) {
     return res.status(500).json({ error: "Server configuration error: ANTHROPIC_API_KEY not set" });
   }
 
+  const audit = readAudit(req.body);
+  if (!audit) {
+    return res.status(400).json({ error: "Some answers are missing. Refresh the page and take the audit again." });
+  }
+
   const ip = getClientIP(req);
   const limit = checkRateLimit(ip);
   if (!limit.allowed) {
@@ -48,7 +55,6 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { prompt } = req.body;
     const response = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: {
@@ -59,7 +65,7 @@ export default async function handler(req, res) {
       body: JSON.stringify({
         model: "claude-haiku-4-5-20251001",
         max_tokens: 1500,
-        messages: [{ role: "user", content: prompt }],
+        messages: [{ role: "user", content: buildPrompt(audit) }],
       }),
     });
     const data = await response.json();
