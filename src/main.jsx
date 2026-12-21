@@ -49,6 +49,8 @@ function App() {
 
   const answer = (qId, value) => {
     setAnswers(prev => ({ ...prev, [qId]: value }));
+    // Follow-ups only apply to low answers, so drop an old one if the answer goes up.
+    if (value > 2) setFollowUps(prev => { const next = { ...prev }; delete next[qId]; return next; });
   };
 
   const answerFollowUp = (qId, value) => {
@@ -64,6 +66,10 @@ function App() {
   const needsFollowUp = answers[q.id] <= 2 && currentFollowUp;
   const followUpAnswered = followUps[q.id];
   const canProceed = answers[q.id] && (!needsFollowUp || followUpAnswered);
+
+  // The numbered dots let people skip ahead. A skipped question would score zero,
+  // so results wait until every question (and its follow-up) is answered.
+  const firstMissing = QUESTIONS.findIndex(qu => !answers[qu.id] || (answers[qu.id] <= 2 && !followUps[qu.id]));
 
   const handleNext = () => setCurrent(c => c + 1);
   const handleBack = () => setCurrent(c => c - 1);
@@ -173,7 +179,7 @@ THE REAL TALK:
         <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
           <div style={{ color: "rgba(255,255,255,0.3)", fontSize: 11, letterSpacing: 2, textTransform: "uppercase" }}>Teacher Toolkit</div>
           <a
-            href="https://brrteachingsubscribe.lovable.app"
+            href="https://teachertoolkit.4thdmc.space/#plans"
             target="_blank"
             rel="noopener noreferrer"
             style={{ background: GOLD, color: DARK, fontWeight: 900, fontSize: 11, letterSpacing: 2, textTransform: "uppercase", padding: "8px 16px", borderRadius: 4, textDecoration: "none", whiteSpace: "nowrap" }}
@@ -275,8 +281,8 @@ THE REAL TALK:
                 ? <button onClick={handleNext} disabled={!canProceed} style={{ flex: 2, padding: 15, background: canProceed ? GOLD : "rgba(201,168,76,0.15)", color: canProceed ? DARK : "rgba(255,255,255,0.2)", border: "none", borderRadius: 10, fontWeight: 900, fontSize: 14, cursor: canProceed ? "pointer" : "not-allowed", textTransform: "uppercase", letterSpacing: 2, transition: "all 0.2s" }}>
                     Next →
                   </button>
-                : <button onClick={handleSubmit} disabled={!canProceed} style={{ flex: 2, padding: 15, background: canProceed ? GOLD : "rgba(201,168,76,0.15)", color: canProceed ? DARK : "rgba(255,255,255,0.2)", border: "none", borderRadius: 10, fontWeight: 900, fontSize: 14, cursor: canProceed ? "pointer" : "not-allowed", textTransform: "uppercase", letterSpacing: 2, transition: "all 0.2s" }}>
-                    {canProceed ? "See My Results →" : "Answer to Continue"}
+                : <button onClick={firstMissing >= 0 ? () => setCurrent(firstMissing) : handleSubmit} disabled={!canProceed} style={{ flex: 2, padding: 15, background: canProceed ? GOLD : "rgba(201,168,76,0.15)", color: canProceed ? DARK : "rgba(255,255,255,0.2)", border: "none", borderRadius: 10, fontWeight: 900, fontSize: 14, cursor: canProceed ? "pointer" : "not-allowed", textTransform: "uppercase", letterSpacing: 2, transition: "all 0.2s" }}>
+                    {!canProceed ? "Answer to Continue" : firstMissing >= 0 ? `Go to Question ${firstMissing + 1}` : "See My Results →"}
                   </button>
               }
             </div>
@@ -381,7 +387,7 @@ THE REAL TALK:
                 </div>
                 <div style={{ display: "flex", gap: 12, flexWrap: "wrap", justifyContent: "center" }}>
                   <a
-                    href="https://brrteachingsubscribe.lovable.app"
+                    href="https://teachertoolkit.4thdmc.space/#plans"
                     target="_blank"
                     rel="noopener noreferrer"
                     style={{ background: GOLD, color: DARK, fontWeight: 900, fontSize: 13, letterSpacing: 2, textTransform: "uppercase", padding: "16px 28px", borderRadius: 6, textDecoration: "none", display: "inline-block", boxShadow: "0 4px 20px rgba(201,168,76,0.35)" }}
