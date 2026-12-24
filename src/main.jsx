@@ -250,6 +250,13 @@ function App() {
               </div>
             </div>
 
+            {/* SUPPORT LINE: lowest band only. Fixed text, not written by the AI. */}
+            {score <= 17 && (
+              <div style={{ background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.25)", borderRadius: 14, padding: "18px 22px", marginBottom: 20, color: "#fff", fontSize: 15, lineHeight: 1.6 }}>
+                If it's heavier than work right now, or you're thinking about hurting yourself, call or text <a href="tel:988" style={{ color: GOLD, fontWeight: 700 }}>988</a>. It's free, and someone is there 24/7.
+              </div>
+            )}
+
             {/* LOADING */}
             {loading && (
               <div style={{ background: "#fff", borderRadius: 16, padding: "48px 24px", marginBottom: 16, textAlign: "center", boxShadow: "0 16px 50px rgba(0,0,0,0.4)" }}>
