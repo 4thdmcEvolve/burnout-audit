@@ -63,8 +63,10 @@ export default async function handler(req, res) {
         "anthropic-version": "2023-06-01",
       },
       body: JSON.stringify({
-        model: "claude-haiku-4-5-20251001",
-        max_tokens: 1500,
+        model: "claude-haiku-5-5",
+        max_tokens: 8000, // includes the model's own thinking, so keep this high
+        thinking: { type: "adaptive" },
+        output_config: { effort: "medium" },
         messages: [{ role: "user", content: buildPrompt(audit) }],
       }),
     });
@@ -72,7 +74,8 @@ export default async function handler(req, res) {
     if (data.error) {
       return res.status(500).json({ error: data.error.message });
     }
-    const text = data.content?.[0]?.text || "";
+    // The reply can start with a thinking block, so pick out the text blocks.
+    const text = (data.content || []).filter(b => b.type === "text").map(b => b.text).join("");
     return res.status(200).json({ text });
   } catch (error) {
     return res.status(500).json({ error: error.message });
