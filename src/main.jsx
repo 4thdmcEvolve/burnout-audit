@@ -1,6 +1,8 @@
 import React, { useState } from 'react'
 import ReactDOM from 'react-dom/client'
 import { QUESTIONS, FOLLOW_UPS } from './questions.js'
+import { track } from './track.js'
+import EmailSignup from './EmailSignup.jsx'
 
 const NAVY = "#1B3A6B";
 const GOLD = "#C9A84C";
@@ -23,6 +25,7 @@ function App() {
   const [error, setError] = useState("");
 
   const answer = (qId, value) => {
+    if (answered === 0) track("audit_start");
     setAnswers(prev => ({ ...prev, [qId]: value }));
     // Follow-ups only apply to low answers, so drop an old one if the answer goes up.
     if (value > 2) setFollowUps(prev => { const next = { ...prev }; delete next[qId]; return next; });
@@ -53,6 +56,7 @@ function App() {
     setLoading(true);
     setError("");
     setSubmitted(true);
+    track("audit_complete"); // no score or answers, ever
     try {
       const res = await fetch("/api/generate", {
         method: "POST",
@@ -100,6 +104,7 @@ function App() {
           <div style={{ color: "rgba(255,255,255,0.3)", fontSize: 11, letterSpacing: 2, textTransform: "uppercase" }}>Teacher Toolkit</div>
           <a
             href="https://teachertoolkit.4thdmc.space/#plans"
+            onClick={() => track("toolkit_click", { placement: "top_bar" })}
             target="_blank"
             rel="noopener noreferrer"
             style={{ background: GOLD, color: DARK, fontWeight: 900, fontSize: 11, letterSpacing: 2, textTransform: "uppercase", padding: "8px 16px", borderRadius: 4, textDecoration: "none", whiteSpace: "nowrap" }}
@@ -308,6 +313,7 @@ function App() {
                 <div style={{ display: "flex", gap: 12, flexWrap: "wrap", justifyContent: "center" }}>
                   <a
                     href="https://teachertoolkit.4thdmc.space/#plans"
+                    onClick={() => track("toolkit_click", { placement: "results" })}
                     target="_blank"
                     rel="noopener noreferrer"
                     style={{ background: GOLD, color: DARK, fontWeight: 900, fontSize: 13, letterSpacing: 2, textTransform: "uppercase", padding: "16px 28px", borderRadius: 6, textDecoration: "none", display: "inline-block", boxShadow: "0 4px 20px rgba(201,168,76,0.35)" }}
@@ -326,6 +332,8 @@ function App() {
               </div>
             )}
 
+            {aiResult && !loading && <EmailSignup />}
+
             <button onClick={() => { setAnswers({}); setFollowUps({}); setSubmitted(false); setCurrent(0); setAiResult(null); setError(""); }} style={{ width: "100%", padding: 14, background: "transparent", color: "rgba(255,255,255,0.3)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 10, fontWeight: 700, fontSize: 12, cursor: "pointer", textTransform: "uppercase", letterSpacing: 1 }}>
               ← Retake the Audit
             </button>
@@ -336,7 +344,8 @@ function App() {
       {/* FOOTER */}
       <div style={{ textAlign: "center", color: "rgba(255,255,255,0.18)", fontSize: 10, letterSpacing: 3, textTransform: "uppercase", marginTop: 20, padding: "0 18px" }}>
         © 2026 4THDMC | EVOLVE LLC · All Rights Reserved<br />
-        <span style={{ color: "rgba(201,168,76,0.25)" }}>Brandon Russell · The Multiplier · Chattanooga, TN</span>
+        <span style={{ color: "rgba(201,168,76,0.25)" }}>Brandon Russell · The Multiplier · Chattanooga, TN</span><br />
+        <a href="https://brrteaching.com/privacy-policy/" target="_blank" rel="noopener noreferrer" style={{ color: "rgba(255,255,255,0.6)" }}>Privacy policy</a>
       </div>
     </div>
   );
