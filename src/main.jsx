@@ -328,7 +328,7 @@ function App() {
                     Subscribe to the Toolkit →
                   </a>
                   <a
-                    href="https://4thdmc.com"
+                    href="https://brrteaching.com"
                     target="_blank"
                     rel="noopener noreferrer"
                     style={{ background: "transparent", color: "rgba(255,255,255,0.7)", fontWeight: 700, fontSize: 13, letterSpacing: 2, textTransform: "uppercase", padding: "16px 28px", borderRadius: 6, textDecoration: "none", display: "inline-block", border: "1px solid rgba(255,255,255,0.2)" }}
