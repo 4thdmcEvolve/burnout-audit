@@ -76,6 +76,13 @@ export default async function handler(req, res) {
     }
     // The reply can start with a thinking block, so pick out the text blocks.
     const text = (data.content || []).filter(b => b.type === "text").map(b => b.text).join("");
+    // A declined or cut-off reply has no write-up, or only part of one. Say so instead of
+    // showing the score with a blank or half-finished write-up.
+    const finished = data.stop_reason === "end_turn" || data.stop_reason === "stop_sequence";
+    if (!finished || !text.trim()) {
+      console.error("Write-up not finished, stop reason:", data.stop_reason); // never the answers
+      return res.status(502).json({ error: "Your write-up didn't finish this time. Please try again in a minute." });
+    }
     return res.status(200).json({ text });
   } catch (error) {
     return res.status(500).json({ error: error.message });
