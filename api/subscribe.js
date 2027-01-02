@@ -10,9 +10,7 @@
 // Only an email and an optional first name are accepted. Audit answers and scores
 // are never sent here, stored or logged.
 
-const attempts = new Map();
-const MAX_ATTEMPTS = 5;
-const WINDOW_MS = 60 * 60 * 1000; // 1 hour
+import { checkLimits, LIMITS } from "./_guard.js";
 
 // Hamilton County Schools addresses are off limits for marketing email.
 const BLOCKED_DOMAINS = ["hcde.org"];
@@ -47,18 +45,6 @@ async function sendAlert(email, firstName) {
   }
 }
 
-function tooMany(req) {
-  const ip = req.headers["x-forwarded-for"]?.split(",")[0]?.trim() || req.headers["x-real-ip"] || "unknown";
-  const now = Date.now();
-  const record = attempts.get(ip);
-  if (!record || now > record.resetAt) {
-    attempts.set(ip, { count: 1, resetAt: now + WINDOW_MS });
-    return false;
-  }
-  record.count += 1;
-  return record.count > MAX_ATTEMPTS;
-}
-
 export default async function handler(req, res) {
   if (req.method === "GET") {
     res.setHeader("Cache-Control", "no-store");
@@ -80,7 +66,8 @@ export default async function handler(req, res) {
   if (BLOCKED_DOMAINS.some(d => domain === d || domain.endsWith("." + d))) {
     return res.status(400).json({ error: "Please use a personal email instead of your school one." });
   }
-  if (tooMany(req)) return res.status(429).json({ error: "Too many tries. Please wait an hour and try again." });
+  const limited = await checkLimits(req, "signup", [["address", 20, LIMITS.HOUR], ["everyone", 200, LIMITS.DAY]]);
+  if (limited) return res.status(429).json({ error: "Too many signups right now. Please try again later." });
 
   try {
     const brevo = await fetch("https://api.brevo.com/v3/contacts", {

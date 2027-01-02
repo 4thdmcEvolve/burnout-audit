@@ -3,35 +3,11 @@
 //
 // SETUP IN VERCEL (Settings → Environment Variables):
 //   ANTHROPIC_API_KEY = your rotated Anthropic API key
+//   KV_REST_API_URL and KV_REST_API_TOKEN = added by connecting Upstash
+//   AUDIT_DAILY_MAX   = optional, audits a day for everyone together (400 if not set)
 
 import { readAudit, buildPrompt } from "./_prompt.js";
-
-const rateLimitStore = new Map();
-const MAX_REQUESTS = 15;
-const WINDOW_MS = 60 * 60 * 1000; // 1 hour
-
-function getClientIP(req) {
-  return (
-    req.headers["x-forwarded-for"]?.split(",")[0]?.trim() ||
-    req.headers["x-real-ip"] ||
-    req.socket?.remoteAddress ||
-    "unknown"
-  );
-}
-
-function checkRateLimit(ip) {
-  const now = Date.now();
-  const record = rateLimitStore.get(ip);
-  if (!record || now > record.resetAt) {
-    rateLimitStore.set(ip, { count: 1, resetAt: now + WINDOW_MS });
-    return { allowed: true };
-  }
-  if (record.count >= MAX_REQUESTS) {
-    return { allowed: false, resetAt: record.resetAt };
-  }
-  record.count += 1;
-  return { allowed: true };
-}
+import { checkLimits, LIMITS } from "./_guard.js";
 
 export default async function handler(req, res) {
   if (req.method !== "POST") {
@@ -47,12 +23,13 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: "Some answers are missing. Refresh the page and take the audit again." });
   }
 
-  const ip = getClientIP(req);
-  const limit = checkRateLimit(ip);
-  if (!limit.allowed) {
-    const minutes = Math.ceil((limit.resetAt - Date.now()) / 60000);
-    return res.status(429).json({ error: `You've completed the audit several times this hour. Try again in about ${minutes} minute(s).` });
-  }
+  // 40 an hour per address leaves room for a whole staff taking it together at school.
+  const dailyMax = Number(process.env.AUDIT_DAILY_MAX) > 0 ? Number(process.env.AUDIT_DAILY_MAX) : 400;
+  const limited = await checkLimits(req, "audit", [
+    ["address", 40, LIMITS.HOUR],
+    ["everyone", dailyMax, LIMITS.DAY],
+  ]);
+  if (limited) return res.status(limited.status).json({ error: limited.message });
 
   try {
     const response = await fetch("https://api.anthropic.com/v1/messages", {
